@@ -7,10 +7,10 @@
 | One repo can't be read? | Skip it, keep its history if it is still public, and say so on the page. More than a quarter unreadable, or a rate limit, stops the refresh | Records expire in a day, so one bad repo must not block the rest |
 | Can a private repo get in? | Three separate walls: public listing plus a per-repo check that stops the run, a token that can't see them, and git clones with no credentials | One mistake can't open all three |
 | Do run records survive one-day log retention? | No. Since 2026-10-01 GitHub deletes runs, checks and statuses on the same setting | https://github.blog/changelog/2026-08-27-actions-retention-will-cover-checks-workflow-runs-and-statuses |
-| Where is history kept? | In the published site's `history.json`, read back at each refresh | No write access to the repo is needed, and a repo that goes private drops out at the next refresh with no git history left behind |
+| Where is history kept? (only when `publish.history` is on) | In the published site's `history.json`, read back at each refresh | No write access to the repo is needed, and a repo that goes private drops out at the next refresh with no git history left behind |
 | History can't be read? | The run stops, except before the first deploy | Publishing without it would erase records GitHub has already deleted |
 | Failed logs | Read in memory, reduced to one label from a fixed list | No log text, step name or error message is ever stored |
-| Clock times | Never published as such; days and durations only. Run ids and short commit ids are published, and GitHub shows public times for those | A page of active hours says more about a person than the raw commits do |
+| Clock times | Never published as such; days and durations only. With `publish.history` on, run ids and short commit ids would be published, and GitHub shows public times for those | A page of active hours says more about a person than the raw commits do |
 | Session | Active days on a repo until one full quiet day | Overnight work stays in one piece |
 | Shipped | A change that reached `main` | Works for repos with no page to deploy |
 | Efficiency score | Not one number. Failures, duplicate runs and fixes are shown next to changes | With most run records already gone, a single score would be made up |
