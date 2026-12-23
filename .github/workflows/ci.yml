@@ -1,0 +1,46 @@
+# Runs whatever tests the repo has, from a clean checkout. Add a runner below if you use another stack.
+name: ci
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - name: Node tests
+        if: hashFiles('package.json') != ''
+        run: npm ci || npm install; npm test --if-present
+      - name: Plain JS tests
+        if: hashFiles('package.json') == '' && hashFiles('**/*.test.js', '**/*.test.mjs') != ''
+        run: node --test
+      - name: Python tests
+        if: hashFiles('tests/**/*.py', 'pyproject.toml', 'requirements*.txt') != ''
+        run: |
+          pip install -q pytest
+          [ -f requirements.txt ] && pip install -q -r requirements.txt || true
+          [ -f pyproject.toml ] && pip install -q -e . || true
+          pytest -q
+      - name: Sprint site check on day snapshots and the living version
+        # The nightly refresh holds back any day page that loads a third-party file neither self-hosted nor pinned
+        # by hash. Same check here, markup only, so a bad snapshot fails its own PR instead of a 404 hours later.
+        # Only today's and yesterday's snapshots (ET): older ones are frozen and can't be fixed, so they never
+        # turn CI red. The living version (live/*.html) is never frozen, so it's checked on every run: a rule change in
+        # index_engine's site_deps.yml can turn an unrelated PR red until it's refreshed.
+        # Runs J's public index_engine at main (its rules change there); read-only token, no secrets.
+        if: hashFiles('snapshots/*.html', 'live/*.html') != ''
+        run: |
+          mkdir -p "$RUNNER_TEMP/snapshots"
+          # the living version is rewritten by every change, so it's always checked
+          for f in live/*.html; do [ -e "$f" ] && cp "$f" "$RUNNER_TEMP/snapshots/live - $(basename "$f")"; done
+          for d in "$(TZ=America/New_York date +%F)" "$(TZ=America/New_York date -d yesterday +%F)"; do
+            for f in snapshots/"$d"*.html; do [ -e "$f" ] && cp "$f" "$RUNNER_TEMP/snapshots/"; done
+          done
+          if [ -z "$(ls -A "$RUNNER_TEMP/snapshots")" ]; then echo "no living version or snapshot from today or yesterday to check"; exit 0; fi
+          git clone -q --depth 1 https://github.com/leftbrain847/index_engine "$RUNNER_TEMP/engine"
+          pip install -q pyyaml==6.0.3
+          python "$RUNNER_TEMP/engine/tools/site_check.py" "$RUNNER_TEMP/snapshots" --no-browser
