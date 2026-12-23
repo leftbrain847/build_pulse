@@ -13,6 +13,7 @@ import re
 from collections import Counter, defaultdict
 from statistics import median
 
+from . import scorecard
 from .collect import FAILED, day_of, parse
 
 TRY = {
@@ -193,7 +194,7 @@ def analyze(raw, cfg):
     t["duplicate_rate"] = ratio(t["duplicates"], t["runs"])
     t["held_rate"], t["fail_rate"], t["coverage"] = ratio(t["held"], t["settled"]), ratio(t["failed"], t["runs"]), ratio(kept, ever)
     return {"owner": raw["owner"], "as_of": day_of(raw["collected_at"], cfg["time_zone"]), "since": cfg["since"], "window_days": cfg["rework_window_days"],
-            "low_coverage": cfg["limits"]["low_coverage"], "ci_note": raw.get("ci_note"), "unreadable": raw.get("unreadable", 0), "totals": t, "findings": findings(repos, t, cfg), "repos": repos}
+            "low_coverage": cfg["limits"]["low_coverage"], "ci_note": raw.get("ci_note"), "unreadable": raw.get("unreadable", 0), "totals": t, "findings": findings(repos, t, cfg), "repos": repos, "scorecard": scorecard.build(raw["repos"], cfg) if cfg["publish"]["scorecard"] else None}
 
 
 PUBLIC_TOTALS = ("repos", "sessions", "features", "fixes", "runs", "failed", "runs_kept", "runs_ever", "first", "later", "new_builds", "one_session_builds",
@@ -206,6 +207,6 @@ def public_view(d):
     """What anyone may see: activity by repo, and failures only as totals across all of them. Built from allowlists,
     so a new field stays private until someone adds it here. Which repo is shakiest is for the owner."""
     pick = lambda src, names: {k: src[k] for k in names}
-    return {**pick(d, ("owner", "as_of", "since", "ci_note", "unreadable")), "public": True, "findings": [], "totals": pick(d["totals"], PUBLIC_TOTALS),
+    return {**pick(d, ("owner", "as_of", "since", "ci_note", "unreadable", "scorecard")), "public": True, "findings": [], "totals": pick(d["totals"], PUBLIC_TOTALS),
             "repos": [{**pick(r, PUBLIC_REPO), "changes": r["features"] + r["fixes"],
                        "sessions": [{**pick(s, PUBLIC_SESSION), "changes": s["features"] + s["fixes"]} for s in r["sessions"]]} for r in d["repos"]]}

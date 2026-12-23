@@ -10,7 +10,7 @@ import urllib.error
 import urllib.request
 from zoneinfo import ZoneInfo
 
-from . import github, labels
+from . import github, labels, scorecard
 
 RUN_FIELDS = {"id": int, "workflow": str, "number": int, "attempt": int, "day": str, "minutes": (int, float), "auto": bool,
               "event": str, "commit": str, "result": str, "label": (str, type(None))}
@@ -130,10 +130,12 @@ def collect(client, owner, cfg, history, workdir, repos=None):
             continue
         tried += 1
         try:
+            merged = [p for p in client.pages(f"/repos/{owner}/{name}/pulls?state=closed") if p["merged_at"]]
             got = {
                 "name": name, "ci_read": True, "created_at": repo["created_at"],
                 "commits": github.git_log(owner, name, cfg["since"], workdir),
-                "opened": {str(p["number"]): p["created_at"] for p in client.pages(f"/repos/{owner}/{name}/pulls?state=closed") if p["merged_at"]},
+                "opened": {str(p["number"]): p["created_at"] for p in merged},
+                "prs": [scorecard.read_pr(p, day_of(p["merged_at"], cfg["time_zone"]), cfg) for p in merged if day_of(p["merged_at"], cfg["time_zone"]) >= cfg["scorecard"]["since"]],
                 "runs": collect_runs(client, owner, name, cfg, known, budget),
             }
         except (github.RepoUnreadable, urllib.error.URLError, http.client.HTTPException, OSError):

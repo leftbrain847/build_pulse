@@ -1,0 +1,139 @@
+{
+ "$comment": "Every tag a PR can carry. The page draws one chart per value here, and ship-pr reads this file, so adding a tag is a change to this file only. rating: good, bad or neutral. blurb: what it means. better: what better looks like. Values are fixed words; never add one that names a security problem.",
+ "line": "Pulse: kind=fix | cause=spec_gap | steering=clarified | waited_on_j=setup:3h | caught_by=ci | follows=#41",
+ "fields": {
+  "steering": {
+   "ask": "How many times did J have to correct course?",
+   "when": "every PR except kind=upkeep",
+   "values": {
+    "one_shot": {
+     "rating": "good",
+     "blurb": "You asked once and the first result was kept.",
+     "better": "Copy how you wrote these asks."
+    },
+    "clarified": {
+     "rating": "neutral",
+     "blurb": "The agent needed an answer or a small correction before it was right.",
+     "better": "Fine on something new. If the same question keeps coming up, put the answer in the first message."
+    },
+    "redirected": {
+     "rating": "bad",
+     "blurb": "The agent built the wrong thing and you had to turn it around, so the work was paid for twice.",
+     "better": "Ask for a mock-up or a three-line plan first, and correct that instead of the build."
+    }
+   }
+  },
+  "cause": {
+   "ask": "Why was the repair needed? If it needed information the ask never gave, it is spec_gap.",
+   "when": "kind=fix or kind=rework",
+   "values": {
+    "spec_gap": {
+     "rating": "bad",
+     "blurb": "The repair needed information the ask never gave.",
+     "better": "Before building, have the agent list what it would have to guess, and answer those."
+    },
+    "changed_mind": {
+     "rating": "bad",
+     "blurb": "The agent did what you asked, then you wanted something else.",
+     "better": "Settle it on a mock-up, and park new ideas for the next session."
+    },
+    "agent_mistake": {
+     "rating": "bad",
+     "blurb": "The ask was clear and the agent still got it wrong.",
+     "better": "If it happens twice, turn it into a rule or a test."
+    },
+    "missing_test": {
+     "rating": "bad",
+     "blurb": "Nothing checked for this, so it got through.",
+     "better": "Ask for a test with every fix, so it can only happen once."
+    },
+    "outside": {
+     "rating": "neutral",
+     "blurb": "Something outside the repo changed, such as a data source or a package.",
+     "better": "Keep a saved copy of outside data for tests."
+    }
+   }
+  },
+  "caught_by": {
+   "ask": "Who found the problem first?",
+   "when": "kind=fix or kind=rework",
+   "values": {
+    "ci": {
+     "rating": "good",
+     "blurb": "A check found it, so it cost you no time.",
+     "better": "This is the best place to catch anything."
+    },
+    "review": {
+     "rating": "good",
+     "blurb": "A reviewer found it before it merged.",
+     "better": "If reviews keep finding the same thing, make it a check."
+    },
+    "j": {
+     "rating": "bad",
+     "blurb": "You found it by hand.",
+     "better": "Each time, ask for the check that would have found it for you."
+    },
+    "after_live": {
+     "rating": "bad",
+     "blurb": "It reached the live page first.",
+     "better": "Add a check that opens the finished page before it goes out."
+    }
+   }
+  },
+  "waited_on_j": {
+   "ask": "Did finished or blocked work sit waiting for J? Add the hours.",
+   "when": "every PR except kind=upkeep",
+   "values": {
+    "none": {
+     "rating": "good",
+     "blurb": "Nothing waited for you.",
+     "better": "Keep giving access and answers up front."
+    },
+    "setup": {
+     "rating": "bad",
+     "blurb": "Work sat still until you created a repo or changed a setting.",
+     "better": "Create the repo and set Pages before you step away.",
+     "measure": "hours"
+    },
+    "question": {
+     "rating": "bad",
+     "blurb": "Work stopped on a question only you could answer.",
+     "better": "Say up front which way to go when it could be either.",
+     "measure": "hours"
+    },
+    "approval": {
+     "rating": "neutral",
+     "blurb": "Work waited for a yes you chose to keep for yourself.",
+     "better": "Worth it for risky changes. Drop it where you always say yes.",
+     "measure": "hours"
+    }
+   }
+  },
+  "kind": {
+   "ask": "What sort of change is this?",
+   "when": "every PR",
+   "values": {
+    "new": {
+     "rating": "neutral",
+     "blurb": "Something that did not exist before.",
+     "better": "No target. Read it next to rework."
+    },
+    "fix": {
+     "rating": "neutral",
+     "blurb": "Something broken was repaired.",
+     "better": "Some fixing is healthy. Look at the cause tags to see why."
+    },
+    "rework": {
+     "rating": "bad",
+     "blurb": "Something that already worked was done again.",
+     "better": "Agree on the look and feel before it is built."
+    },
+    "upkeep": {
+     "rating": "neutral",
+     "blurb": "Housekeeping: settings, versions, shared rules.",
+     "better": "Batch it so it does not break up building."
+    }
+   }
+  }
+ }
+}

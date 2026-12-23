@@ -227,7 +227,7 @@ def test_end_to_end_nothing_but_counts_reaches_the_published_files(tmp_path, mon
 
         def pages(self, path, key=None, **_):
             if "/pulls" in path:
-                return iter([{"number": 1, "created_at": "2026-12-01T16:13:13Z", "merged_at": "x", "title": "mk_title", "body": "mk_body"}])
+                return iter([{"number": 1, "created_at": "2026-12-01T16:13:13Z", "merged_at": "2026-12-22T17:13:13Z", "title": "mk_title", "body": "mk_body", "user": {"type": "User", "login": "mk_actor"}}])
             return iter([]) if "/deployments" in path else super().pages(path, key)
     monkeypatch.setenv("GITHUB_REPOSITORY", "me/build_pulse")
     monkeypatch.setenv("GITHUB_TOKEN", "mk_token")
@@ -246,7 +246,8 @@ def test_end_to_end_nothing_but_counts_reaches_the_published_files(tmp_path, mon
     published = json.loads(files["data.json"])
     assert published["totals"]["failed"] == 2 and published["findings"] == []
     assert all(keys(r) == {"name", "created", "new", "changes", "sessions", "n", "start", "end", "days", "active_hours"} for r in published["repos"])
-    assert set(published) == {"owner", "as_of", "since", "ci_note", "unreadable", "public", "findings", "totals", "repos"}
+    assert set(published) == {"owner", "as_of", "since", "ci_note", "unreadable", "public", "findings", "totals", "repos", "scorecard"}
+    assert published["scorecard"]["merged"] == 2 and published["scorecard"]["prs"] == []
     assert keys(published["totals"]) == {"repos", "sessions", "features", "fixes", "runs", "failed", "runs_kept", "runs_ever", "first", "later", "new_builds",
                                          "one_session_builds", "first_session_hours", "labels", "other", "fix_share"}
 
