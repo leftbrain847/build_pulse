@@ -139,12 +139,12 @@ def collect(client, owner, cfg, history, workdir, repos=None):
                 "runs": collect_runs(client, owner, name, cfg, known, budget),
             }
         except (github.RepoUnreadable, urllib.error.URLError, http.client.HTTPException, OSError):
+            if not still_public(client, owner, name):
+                saved.pop(key, None)
             if repo["size"] == 0:  # GitHub reports 0 for hours on a new repo, so only a failed read shows it is really empty
                 tried -= 1
                 continue
             failed += 1
-            if not still_public(client, owner, name):
-                saved.pop(key, None)
             continue
         saved[key] = got["runs"]
         out.append(got)

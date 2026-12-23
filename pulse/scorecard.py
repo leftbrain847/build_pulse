@@ -13,7 +13,7 @@ from pathlib import Path
 TAGS = json.loads((Path(__file__).resolve().parent.parent / "tags.json").read_text())
 
 LINE = re.compile(r"^\W*Pulse:\s*(.+?)\W*$", re.M)
-WAIT = re.compile(r"^(\w+):(\d{1,3}(?:\.\d)?)h$")
+WAIT = re.compile(r"^(\w+):([0-9]{1,3}(?:\.[0-9])?)h$")
 
 
 def read_tags(body, tags_file=None):
@@ -25,7 +25,7 @@ def read_tags(body, tags_file=None):
         wait = WAIT.match(value) if key == "waited_on_j" else None
         if value in fields.get(key, {}).get("values", ()) or (wait and wait[1] in fields[key]["values"]):
             tags[key] = value
-        elif key == "follows" and re.fullmatch(r"#\d{1,6}", value):
+        elif key == "follows" and re.fullmatch(r"#[0-9]{1,6}", value):
             tags[key] = value
     return tags if "kind" in tags else {}
 

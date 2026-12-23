@@ -281,5 +281,7 @@ def test_a_new_repo_that_still_reports_size_zero_is_read(tmp_path, monkeypatch):
     def empty(*a):
         raise github.RepoUnreadable("x")
     monkeypatch.setattr(github, "git_log", empty)
-    raw = collect.collect(Fake([{**PUBLIC, "size": 0}]), "me", CFG, {"runs": {"11": [RUN]}}, tmp_path)
+    fake = Fake([{**PUBLIC, "size": 0}])
+    fake.get = lambda path: PUBLIC
+    raw = collect.collect(fake, "me", CFG, {"runs": {"11": [RUN]}}, tmp_path)
     assert raw["repos"] == [] and raw["unreadable"] == 0 and raw["history"] == {"11": [RUN]}
