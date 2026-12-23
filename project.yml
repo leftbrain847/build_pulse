@@ -5,4 +5,4 @@ what: "Reads my public GitHub repos and shows how agent builds happen: sessions,
 next: "Private scorecard with saved run history, fed by PR labels"
 active: true
 public: true
-settings_done: false
+settings_done: true
