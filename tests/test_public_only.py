@@ -272,3 +272,14 @@ def test_real_client_retries_outages_but_not_refusals():
     with pytest.raises(HTTPError):
         client.get("/x")
     assert len(answers) == 1
+
+
+def test_a_new_repo_that_still_reports_size_zero_is_read(tmp_path, monkeypatch):
+    monkeypatch.setattr(github, "git_log", lambda *a: [])
+    assert len(collect.collect(Fake([{**PUBLIC, "size": 0}]), "me", CFG, {}, tmp_path)["repos"]) == 1
+
+    def empty(*a):
+        raise github.RepoUnreadable("x")
+    monkeypatch.setattr(github, "git_log", empty)
+    raw = collect.collect(Fake([{**PUBLIC, "size": 0}]), "me", CFG, {"runs": {"11": [RUN]}}, tmp_path)
+    assert raw["repos"] == [] and raw["unreadable"] == 0 and raw["history"] == {"11": [RUN]}

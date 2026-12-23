@@ -33,7 +33,7 @@ def read_tags(body, tags_file=None):
 def read_pr(p, day, cfg):
     tags = read_tags(p.get("body"))
     title = re.sub(r"[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]", " ", p["title"])[:cfg["scorecard"]["max_title"]] if tags else None
-    return {"no": p["number"], "day": day, "tags": tags, "title": title, "bot": p["user"]["type"] == "Bot"}
+    return {"no": p["number"], "day": day, "tags": tags, "title": title, "bot": (p.get("user") or {}).get("type") == "Bot"}
 
 
 def week_of(day):

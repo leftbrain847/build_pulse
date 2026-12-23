@@ -52,3 +52,8 @@ def test_the_tag_file_is_complete():
         assert name.isidentifier() and f["ask"] and f["when"]
         for value, v in f["values"].items():
             assert value.isidentifier() and v["rating"] in ("good", "bad", "neutral") and v["blurb"] and v["better"]
+
+
+def test_deleted_accounts_and_empty_bodies_are_fine():
+    p = scorecard.read_pr({"number": 1, "title": "t", "body": None, "user": None}, "2026-12-22", CFG)
+    assert p["tags"] == {} and p["title"] is None and p["bot"] is False

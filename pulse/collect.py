@@ -126,7 +126,7 @@ def collect(client, owner, cfg, history, workdir, repos=None):
         known = [clean_run(r, cfg) for r in history.get("runs", {}).get(key, [])]
         if known:
             saved[key] = known  # kept for every repo that is public now, even if it is skipped below
-        if (cfg["skip_forks"] and repo["fork"]) or repo["size"] == 0 or repo["pushed_at"][:10] < cfg["since"]:
+        if (cfg["skip_forks"] and repo["fork"]) or repo["pushed_at"][:10] < cfg["since"]:
             continue
         tried += 1
         try:
@@ -139,6 +139,9 @@ def collect(client, owner, cfg, history, workdir, repos=None):
                 "runs": collect_runs(client, owner, name, cfg, known, budget),
             }
         except (github.RepoUnreadable, urllib.error.URLError, http.client.HTTPException, OSError):
+            if repo["size"] == 0:  # GitHub reports 0 for hours on a new repo, so only a failed read shows it is really empty
+                tried -= 1
+                continue
             failed += 1
             if not still_public(client, owner, name):
                 saved.pop(key, None)
