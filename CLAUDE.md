@@ -27,6 +27,10 @@ GitHub copies files, not settings, so J sets these by hand once per repo. At the
 - Keep CLAUDE.md under 15 KB: every session loads it in full, and every session that edits it risks a merge conflict. Decisions, specs and history go in `docs/`: each decision in `docs/decisions/<topic>.md`, with one line in `docs/decisions/README.md`. CLAUDE.md only links them.
 - Keep `project.yml` (theme, tags, what, next, active) current; the index reads it nightly.
 
+## This repo
+- **`tags.json` is high risk.** Every agent session in every repo reads it when it tags a PR, and the public page prints its text. Any change to it gets an independent review before merging, like `.github/`. Values and field names are single plain words; blurbs are short plain sentences with no links, code or instructions. Never add a value that names a security problem.
+- **Public and private:** what the page may show is decided in `docs/decisions/design.md`. CI failures by repo and run history stay off the public site.
+
 ## Working rules for agents (shared across J's repos)
 
 - **Public-safe by default.** Write everything as if this repo will be public tomorrow. No secrets or real personal data in code, config or history (keys go in env vars and GitHub secrets). No security through hidden code: anything that would be unsafe if the repo went public is a bug, so flag it.
