@@ -1,6 +1,10 @@
 # Runs whatever tests the repo has, from a clean checkout. Add a runner below if you use another stack.
 name: ci
-on: [push, pull_request]
+# Not plain push + pull_request: that tests every PR commit twice (this project measured it).
+on:
+  push:
+    branches: [main]
+  pull_request:
 permissions:
   contents: read
 
@@ -22,8 +26,6 @@ jobs:
         if: hashFiles('tests/**/*.py', 'pyproject.toml', 'requirements*.txt') != ''
         run: |
           pip install -q pytest
-          [ -f requirements.txt ] && pip install -q -r requirements.txt || true
-          [ -f pyproject.toml ] && pip install -q -e . || true
           pytest -q
       - name: Sprint site check on day snapshots and the living version
         # The nightly refresh holds back any day page that loads a third-party file neither self-hosted nor pinned

@@ -1,31 +1,34 @@
-# PROJECT_NAME
+# Build Pulse
 
-One line: what this does and who it's for.
+Shows where agent builds lose time, from one owner's public GitHub repos: work sessions, new work against fixes, and CI failures as totals. A fuller page with failures by repo is built for the owner only and never uploaded.
 
 ## Run
+In GitHub Actions, `refresh` runs daily and on every merge. By hand, from a clean clone (Python 3.11+, git, no packages):
 ```
-# exact commands from a clean clone
+export GITHUB_REPOSITORY=OWNER/build_pulse
+export GITHUB_TOKEN=...   # optional; without it GitHub allows 60 requests an hour, too few for many repos
+python3 -m pulse collect
+python3 -m pulse build    # writes the public site/, and raw/private.html for you only
 ```
 
 ## Test
 ```
-# exact test command (CI runs the same thing)
+pip install pytest && pytest -q
+node --test
 ```
 
 ## Deployed
-- Live: (link)
-- Day snapshot: `YYYY-MM-DD - Project` (frozen; never edited)
-- Living version: `live/Project.html` (updated by every later change)
+- Live: https://leftbrain847.github.io/build_pulse/
+- Day snapshot: `snapshots/2026-12-22 - Build Pulse.html` (frozen; never edited)
 
-## Ship a sprint day
-Set `project` in `sprint.config.json`, then freeze the day's page:
-```
-node scripts/snapshot.mjs <page.html>            # private
-node scripts/snapshot.mjs <page.html> --public   # opts in to the public sprint site
-```
-Commit `snapshots/` and merge the PR to `main` the same day, before midnight ET: the index's nightly refresh reads only `main`, so a snapshot left in an open PR is a lost day. Then prove it landed from an index_engine checkout: `python tools/check_day.py OWNER/REPO --project "Project" --public` must say `OK`. Public pages still have to pass the refresh's UAT and secret scan.
+## Use it on your own repos
+Fork it, set Pages to "GitHub Actions" and turn on the `refresh` workflow. It reads the public repos of whoever owns the fork. No token to create. Settings are in `pulse.config.json`.
 
-After the day, changes refresh the living version instead (never a new snapshot):
-```
-node scripts/snapshot.mjs <page.html> --live    # live/<Project>.html; the homepage tile opens it
-```
+## What it reads and what it never stores
+Only public repos. Private ones are blocked three separate ways: see [docs/decisions/design.md](docs/decisions/design.md). It never stores log text, error messages, step names or times of day.
+
+## Limits
+- Fixes are found by words in change titles, so quiet repairs are missed.
+- GitHub deletes run records on the log-retention timer. CI totals cover only runs still on record, and run history isn't saved yet.
+- GitHub turns off scheduled workflows in a public repo after 60 days without activity. If that happens, turn `refresh` back on.
+- Token use and planning time in chat don't appear in GitHub.

@@ -1,0 +1,40 @@
+{
+  "$comment": "Every knob for the build. owner is taken from the repository that runs it, so a fork works unchanged.",
+  "publish": {"per_repo_failures": false, "history": false},
+  "since": "2026-11-01",
+  "time_zone": "America/New_York",
+  "skip_repos": ["november_sprint", "leftbrain847.github.io"],
+  "skip_forks": true,
+  "quiet_days_end_session": 1,
+  "idle_gap_minutes": 60,
+  "rework_window_days": 7,
+  "sweep_min_repos": 4,
+  "fix_words": ["fix", "fixes", "bugfix", "bugs", "hotfix", "revert", "reverts", "regression", "no longer", "crash", "crashes", "crashing"],
+  "upkeep_words": ["nightly refresh", "refresh the public copy", "rebuild the live page", "dependabot", "bump", "claude.md", "agent rule", "agent rules", "pr template", "project.yml", "working rules"],
+  "ignore_paths": ["docs/", "snapshots/", "live/", "dist/", "vendor/", "tests/", "test/", ".github/", "node_modules/"],
+  "ignore_suffixes": [".md", ".lock", ".png", ".jpg", ".glb", ".mp3", "package-lock.json", "package.json", "project.yml", "sprint.config.json"],
+  "max_failed_logs_per_run": 60,
+  "limits": {"min_settled_prs": 5, "min_runs": 10, "low_coverage": 0.8, "max_findings": 6, "min_timed_builds": 10, "max_failed_repo_share": 0.25},
+  "labels": [
+    ["out_of_memory", "heap out of memory|out of memory|\\bENOMEM\\b"],
+    ["type_error", "error TS\\d+"],
+    ["test_failure", "AssertionError|ERR_ASSERTION|^not ok |FAILED |✖|Tests?:? .*failed"],
+    ["browser_test", "playwright|page\\.goto|locator\\("],
+    ["timeout", "timed out after|exceeded the maximum execution time|Timeout \\d+ms exceeded|ETIMEDOUT"],
+    ["network", "ECONNRESET|ENOTFOUND|EAI_AGAIN|\\b(502|503|504)\\b.*(error|gateway|unavailable)"],
+    ["missing_file", "ENOENT|No such file or directory|Cannot find module|ModuleNotFoundError"],
+    ["deploy", "deployment failed|deploy-pages|wrangler deploy.*(failed|error)"],
+    ["lint", "eslint|prettier|ruff"],
+    ["dependency_install", "npm ERR!|npm error|Could not resolve dependency|No matching distribution|ERESOLVE"]
+  ],
+  "step_labels": [
+    ["deploy", "deploy|pages|publish"],
+    ["dependency_install", "install|npm ci|setup"],
+    ["sprint_site_check", "site check"],
+    ["browser_test", "playwright|browser|uat|smoke"],
+    ["lint", "lint|format"],
+    ["build", "build|bundle"],
+    ["test_failure", "test"]
+  ],
+  "publish_only_paths": ["live/", "snapshots/"]
+}
