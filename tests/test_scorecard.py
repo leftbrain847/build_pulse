@@ -57,3 +57,13 @@ def test_the_tag_file_is_complete():
 def test_deleted_accounts_and_empty_bodies_are_fine():
     p = scorecard.read_pr({"number": 1, "title": "t", "body": None, "user": None}, "2026-12-22", CFG)
     assert p["tags"] == {} and p["title"] is None and p["bot"] is False
+
+
+def test_tag_text_is_plain_because_every_agent_and_the_public_page_read_it():
+    import re
+    for f in scorecard.TAGS["fields"].values():
+        for text in [f["ask"], f["when"], *[t for v in f["values"].values() for t in (v["blurb"], v["better"])]]:
+            assert len(text) <= 200 and not re.search(r"https?:|www\.|[`<>{}\[\]$\\]|\n", text), text
+        for v in f["values"].values():
+            assert set(v) <= {"rating", "blurb", "better", "measure"}
+    assert not re.search(r"secur|vuln|exploit|leak|token|secret|password", json.dumps(list({k: list(f["values"]) for k, f in scorecard.TAGS["fields"].items()}.items())), re.I)
