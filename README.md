@@ -21,6 +21,9 @@ node --test
 - Live: https://leftbrain847.github.io/build_pulse/
 - Day snapshot: `snapshots/2026-12-22 - Build Pulse.html` (frozen; never edited)
 
+## Tags and the scorecard
+Every merged PR can end with one line, such as `Pulse: kind=new | steering=one_shot | waited_on_j=none`. `tags.json` lists every tag with its rating (good, bad or neutral), what it means and what better looks like. The page draws one chart per tag. To add a tag, edit `tags.json` only; older PRs that already carry it are counted too.
+
 ## Use it on your own repos
 Fork it, set Pages to "GitHub Actions" and turn on the `refresh` workflow. It reads the public repos of whoever owns the fork. No token to create. Settings are in `pulse.config.json`.
 

@@ -1,6 +1,6 @@
 {
   "$comment": "Every knob for the build. owner is taken from the repository that runs it, so a fork works unchanged.",
-  "publish": {"per_repo_failures": false, "history": false},
+  "publish": {"per_repo_failures": false, "history": false, "scorecard": true},
   "since": "2026-11-01",
   "time_zone": "America/New_York",
   "skip_repos": ["november_sprint", "leftbrain847.github.io"],
@@ -36,5 +36,6 @@
     ["build", "build|bundle"],
     ["test_failure", "test"]
   ],
-  "publish_only_paths": ["live/", "snapshots/"]
+  "publish_only_paths": ["live/", "snapshots/"],
+  "scorecard": {"since": "2026-12-22", "max_title": 100}
 }

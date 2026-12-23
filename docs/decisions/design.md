@@ -23,3 +23,6 @@
 | What is private? | Failures and fixes by repo, what to change next, and any scorecard | Some future checks (merged without a pass, open alerts) must never be public while open |
 | Is run history saved? | Not yet. `publish.history` is off, so the history design above is built and tested but unused | It lists failures by repo and needs a private home first |
 | How is the split enforced? | `public_view` copies named fields only | A new field stays private until it is added on purpose |
+| Is the tag scorecard public? | Yes (J, 2026-12-22, replaces the "any scorecard" line above). Switch: `publish.scorecard` | It repeats only what a public PR already says: number, title and tags from a fixed list. CI failures by repo stay private |
+| Where do tags live? | `tags.json`, one file for the page and for the agents that write tags | Adding a tag needs no code change |
+| Security fixes? | Tagged like any other fix; `tags.json` never gets a security value | A public list must not point at a weakness |
