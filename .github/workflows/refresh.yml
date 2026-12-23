@@ -1,0 +1,46 @@
+name: refresh
+# Reads public repos, rebuilds the page and publishes it. No stored secret: the built-in token cannot see the
+# owner's other private repos, and git history is cloned without credentials.
+# Run history is not saved here: it names failures by repo, so it needs a private home first.
+on:
+  schedule:
+    - cron: "37 9 * * *"
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - name: Collect public activity
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 -m pulse collect
+      - name: Build page
+        run: python3 -m pulse build
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site
+          retention-days: 1
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
